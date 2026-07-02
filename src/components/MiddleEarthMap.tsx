@@ -40,6 +40,7 @@ import {
   useBattleClock,
   useChronicle,
   useGameAutosave,
+  useHeroCreation,
   useLevelUp,
   useMapCamera,
   useMapPrefs,
@@ -443,10 +444,20 @@ function MiddleEarthMapInner() {
   // Restart-the-game confirmation dialog (wipes the save and reloads).
   const [restartConfirm, setRestartConfirm] = useState(false);
   // Hero creation: distribute G.CREATION_POINTS over Frodo's stats before play.
-  // A loaded save means the hero was already created.
-  const [created, setCreated] = useState(initialSave !== null);
+  // The opening hero-creation flow (draft points + the "created" gate) lives in
+  // its own hook, on the store.
+  const {
+    created,
+    creationBonus,
+    setCreationBonus,
+    creationHero,
+    creationSpent,
+    adjustCreation,
+    randomizeCreation,
+    confirmCreation,
+    commitCreation,
+  } = useHeroCreation();
   const [autoPlay, setAutoPlay] = useState(false);
-  const [creationBonus, setCreationBonus] = useState<StatBonus>(G.ZERO_BONUS);
   // Wired up later by the reactions system; the level-up hook reads it to speak a
   // line at a hero's portrait when their fresh points land.
   const pickReactionRef = useRef<((c: string, e: ReactionEvent) => { text: string } | null) | null>(
@@ -955,27 +966,8 @@ function MiddleEarthMapInner() {
     [battle, party, statBonusById],
   );
 
-  // Hero creation: nudge one of Frodo's stats, clamped to [0, points left].
-  const adjustCreation = useCallback((stat: keyof StatBonus, delta: number) => {
-    setCreationBonus((prev) => {
-      const spent = prev.strength + prev.defense + prev.intelligence + prev.luck;
-      const nextValue = prev[stat] + delta;
-      if (nextValue < 0 || (delta > 0 && spent >= G.CREATION_POINTS)) {
-        return prev;
-      }
-      return { ...prev, [stat]: nextValue };
-    });
-  }, []);
-
-  // Scatter all creation points randomly across the four stats.
-  const randomizeCreation = useCallback(() => {
-    setCreationBonus(G.rollStatBonus(G.CREATION_POINTS));
-  }, []);
-
-  const confirmCreation = useCallback(() => {
-    setStatBonusById((prev) => ({ ...prev, [G.RING_BEARER_ID]: creationBonus }));
-    setCreated(true);
-  }, [creationBonus]);
+  // (adjustCreation / randomizeCreation / confirmCreation now live in the
+  // useHeroCreation hook.)
 
   // Wipe the save and reload for a fresh quest (from the restart confirmation).
   const restartGame = useCallback(() => {
@@ -986,11 +978,10 @@ function MiddleEarthMapInner() {
   const startAutoPlay = useCallback(() => {
     const rolled = G.rollStatBonus(G.CREATION_POINTS);
     setCreationBonus(rolled);
-    setStatBonusById((prev) => ({ ...prev, [G.RING_BEARER_ID]: rolled }));
-    setCreated(true);
+    commitCreation(rolled);
     setAutoPlay(true);
     autoRouteIndexRef.current = 0;
-  }, []);
+  }, [setCreationBonus, commitCreation]);
 
   const applyBattleCasualties = useCallback(
     (allies: { key: string; hp: number }[]) => {
@@ -3149,11 +3140,6 @@ function MiddleEarthMapInner() {
   const bearerCandidateRows: PartySummaryRow[] = bearerChooserOpen
     ? partyCharacters.filter((character) => !G.NON_BEARERS.has(character.id)).map(toSummaryRow)
     : [];
-  // Frodo's creation points are baked into his bonus; don't count them as
-  // level-up spending.
-  const creationHero = G.CHARACTERS.find((character) => character.id === G.RING_BEARER_ID)!;
-  const creationSpent =
-    creationBonus.strength + creationBonus.defense + creationBonus.intelligence + creationBonus.luck;
   const levelUpHero = levelUpCharacterId
     ? (G.CHARACTERS.find((character) => character.id === levelUpCharacterId) ?? null)
     : null;

@@ -2,6 +2,7 @@
 export * from "./useBattleClock";
 export * from "./useChronicle";
 export * from "./useGameAutosave";
+export * from "./useHeroCreation";
 export * from "./useLevelUp";
 export * from "./useMapCamera";
 export * from "./useMapPrefs";
