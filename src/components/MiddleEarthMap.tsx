@@ -51,6 +51,7 @@ import {
 import { MapSettingsMenu } from "@/components/map/MapSettingsMenu";
 import { MapHud } from "@/components/map/MapHud";
 import { MapLayers } from "@/components/map/MapLayers";
+import { GameStateProvider, useGameState } from "@/state/GameState";
 import { isDesktop, exitApp } from "@/platform";
 import * as G from "@/game";
 import type { RecruitRefusalNotice } from "@/game";
@@ -83,6 +84,14 @@ const DENETHOR_FINAL_DAY = G.dateToDayOffset(15, 3, 3019);
 const SARUMAN_ADVOCATES = ["gandalf", "gandalf_white", "treebeard"];
 
 export default function MiddleEarthMap() {
+  return (
+    <GameStateProvider>
+      <MiddleEarthMapInner />
+    </GameStateProvider>
+  );
+}
+
+function MiddleEarthMapInner() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   // Memoized so the array identity is stable per language — otherwise every
@@ -97,9 +106,23 @@ export default function MiddleEarthMap() {
   const locName = useCallback((loc: MapLocation) => G.getLocationLabel(loc, lang), [lang]);
   const toggleLang = () => i18n.changeLanguage(lang === "en" ? "ru" : "en");
 
-  // Snapshot of a saved game (if any), read once. Seeds the state below so an
-  // accidental reload resumes from the last stop/town.
-  const [initialSave] = useState(G.loadSave);
+  // Shared game-model state lives in the store (see @/state/GameState); pull the
+  // migrated slices here so the rest of the component reads them unchanged.
+  const {
+    initialSave,
+    defeatedBosses,
+    setDefeatedBosses,
+    visitedLocationIds,
+    setVisitedLocationIds,
+    enemiesKilled,
+    setEnemiesKilled,
+    defeatedEnemyIcons,
+    setDefeatedEnemyIcons,
+    maxPartySize,
+    setMaxPartySize,
+    metCharacterIds,
+    setMetCharacterIds,
+  } = useGameState();
 
   // Day each companion joined the party (for the betrayal grace period).
   const joinDayRef = useRef<Record<string, number>>(initialSave?.joinDay ?? {});
@@ -419,25 +442,8 @@ export default function MiddleEarthMap() {
   const pickReactionRef = useRef<((c: string, e: ReactionEvent) => { text: string } | null) | null>(
     null,
   );
-  const [defeatedBosses, setDefeatedBosses] = useState<Set<string>>(
-    () => new Set(initialSave?.defeatedBosses ?? []),
-  );
-  // Lifetime statistics, accumulated for the stats panel and persisted.
-  const [visitedLocationIds, setVisitedLocationIds] = useState<Set<number>>(
-    () => new Set(initialSave?.visitedLocationIds ?? []),
-  );
-  const [enemiesKilled, setEnemiesKilled] = useState<number>(initialSave?.enemiesKilled ?? 0);
-  const [defeatedEnemyIcons, setDefeatedEnemyIcons] = useState<Set<string>>(
-    () => new Set(initialSave?.defeatedEnemyIcons ?? []),
-  );
-  const [maxPartySize, setMaxPartySize] = useState<number>(
-    initialSave?.maxPartySize ?? (initialSave?.party?.length ?? G.DEFAULT_PARTY.length),
-  );
-  // Everyone the party has laid eyes on — recruited, offered, refused, or faced
-  // as a foe — so the "characters found" tally counts those who wouldn't join.
-  const [metCharacterIds, setMetCharacterIds] = useState<Set<string>>(
-    () => new Set(initialSave?.metCharacterIds ?? []),
-  );
+  // (defeatedBosses / visitedLocationIds / enemiesKilled / defeatedEnemyIcons /
+  // maxPartySize / metCharacterIds now live in the game-state store, above.)
   // Roaming recruits never reappear once dead (Gollum slain in betrayal, starved, or fallen).
   const [slainRoamingRecruits, setSlainRoamingRecruits] = useState<Set<string>>(
     () => new Set(initialSave?.slainRoamingRecruits ?? []),
