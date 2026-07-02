@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import * as G from "@/game";
-import type { DeathCause, StatBonus, TransportId } from "@/game";
+import type { DeathCause, Squad, StatBonus, TransportId } from "@/game";
 
 // The shared game-model state, grouped in one store so the map component and its
 // domain hooks read/write it through context instead of threading dozens of
@@ -54,6 +54,27 @@ function useGameStateStore() {
     initialSave?.deathCauseById ?? {},
   );
   const [food, setFood] = useState(initialSave?.food ?? G.INITIAL_FOOD_DAYS);
+  // Splinter squads left waiting on the map — each travels as a group the player
+  // can switch to. The active squad is the live party; these are everyone else.
+  const [squads, setSquads] = useState<Squad[]>(() => {
+    if (initialSave?.squads) {
+      return initialSave.squads;
+    }
+    // Migrate legacy per-companion drop points into one squad per cluster.
+    const legacy = initialSave?.leftBehind ?? [];
+    const groups: Squad[] = [];
+    for (const member of legacy) {
+      const group = groups.find(
+        (g) => Math.hypot(g.point.x - member.point.x, g.point.y - member.point.y) < 30,
+      );
+      if (group) {
+        group.members.push(member.id);
+      } else {
+        groups.push({ id: `squad-legacy-${groups.length}`, members: [member.id], point: member.point });
+      }
+    }
+    return groups;
+  });
 
   // --- Journey progress & transport: how many days the march has run and what
   // the party currently travels by (eagleSince = the day the Eagles joined). ---
@@ -131,6 +152,8 @@ function useGameStateStore() {
     setDeathCauseById,
     food,
     setFood,
+    squads,
+    setSquads,
     journeyDay,
     setJourneyDay,
     transport,

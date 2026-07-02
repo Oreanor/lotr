@@ -139,6 +139,8 @@ function MiddleEarthMapInner() {
     setDeathCauseById,
     food,
     setFood,
+    squads,
+    setSquads,
     journeyDay,
     setJourneyDay,
     transport,
@@ -462,28 +464,7 @@ function MiddleEarthMapInner() {
   // Splinter squads ambushed while idle, awaiting their turn in the single event
   // queue (played one at a time, switching focus to each).
   const [squadEncounterQueue, setSquadEncounterQueue] = useState<string[]>([]);
-  // Splinter squads left waiting on the map. Each travels as a group; you can
-  // take control of one via the squad switcher and walk it its own way. The
-  // active squad is the live party/player; these are everyone else.
-  const [squads, setSquads] = useState<Squad[]>(() => {
-    if (initialSave?.squads) {
-      return initialSave.squads;
-    }
-    // Migrate legacy per-companion drop points into one squad per cluster.
-    const legacy = initialSave?.leftBehind ?? [];
-    const groups: Squad[] = [];
-    for (const member of legacy) {
-      const group = groups.find(
-        (g) => Math.hypot(g.point.x - member.point.x, g.point.y - member.point.y) < 30,
-      );
-      if (group) {
-        group.members.push(member.id);
-      } else {
-        groups.push({ id: `squad-legacy-${groups.length}`, members: [member.id], point: member.point });
-      }
-    }
-    return groups;
-  });
+  // (squads — the splinter groups waiting on the map — now lives in the store.)
   const squadsRef = useRef(squads);
   squadsRef.current = squads;
   const parkedMembers = useMemo(() => squads.flatMap((s) => s.members), [squads]);
