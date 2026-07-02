@@ -38,9 +38,9 @@ import {
   monsterExp,
 } from "@/game";
 import recruitmentDataJson from "@/data/recruitment.json";
-import { LOCATION_GUIDE } from "@/components/guideLocations";
-import { GUIDE_TIPS } from "@/components/guideTips";
-import { ITEM_SOURCES } from "@/components/guideItemSources";
+import { LOCATION_GUIDE } from "@/game/guideLocations";
+import { GUIDE_TIPS } from "@/game/guideTips";
+import { ITEM_SOURCES } from "@/game/guideItemSources";
 import type { RawRecruitmentEntry } from "@/game/types";
 
 type Tab =
