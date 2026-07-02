@@ -41,6 +41,13 @@ function useGameStateStore() {
   // experience, stat points, health, and shared food. ---
   const [party, setParty] = useState<string[]>(initialSave?.party ?? G.DEFAULT_PARTY);
   const [bearerId, setBearerId] = useState(initialSave?.bearerId ?? G.RING_BEARER_ID);
+  // The rest of the artifact-carrier model: the bearer's corruption tally
+  // (persisted), a companion who fled with the Ring (rogueBearerId), and the
+  // prior holder a replacement bearer must be chosen for (reclaimedFrom). The
+  // latter two are runtime-only — they resolve within a session, never saved.
+  const [ringWear, setRingWear] = useState(initialSave?.ringWear ?? 0);
+  const [rogueBearerId, setRogueBearerId] = useState<string | null>(null);
+  const [reclaimedFrom, setReclaimedFrom] = useState<string | null>(null);
   const [foundItems, setFoundItems] = useState<string[]>(initialSave?.foundItems ?? []);
   const [equippedItems, setEquippedItems] = useState<Record<string, string>>(
     initialSave?.equippedItems ?? {},
@@ -138,6 +145,12 @@ function useGameStateStore() {
     setParty,
     bearerId,
     setBearerId,
+    ringWear,
+    setRingWear,
+    rogueBearerId,
+    setRogueBearerId,
+    reclaimedFrom,
+    setReclaimedFrom,
     foundItems,
     setFoundItems,
     equippedItems,

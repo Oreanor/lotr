@@ -126,6 +126,12 @@ function MiddleEarthMapInner() {
     setParty,
     bearerId,
     setBearerId,
+    ringWear,
+    setRingWear,
+    rogueBearerId,
+    setRogueBearerId,
+    reclaimedFrom,
+    setReclaimedFrom,
     foundItems,
     setFoundItems,
     equippedItems,
@@ -337,11 +343,9 @@ function MiddleEarthMapInner() {
   const [openCharacterPaging, setOpenCharacterPaging] = useState(false);
   const [ending, setEnding] = useState<Ending | null>(null);
   // The Ring fled with this companion (bearer broke at 100% or a betrayer won);
-  // null means the party holds the Ring. While set, the party is "ringless".
-  const [rogueBearerId, setRogueBearerId] = useState<string | null>(null);
+  // rogueBearerId / reclaimedFrom now live in the game-state store (the
+  // artifact-carrier model). null rogueBearerId means the party holds the Ring.
   const [rogueSinceDay, setRogueSinceDay] = useState<number | null>(null);
-  // After beating the rogue: pick who receives the reclaimed Ring (id shown).
-  const [reclaimedFrom, setReclaimedFrom] = useState<string | null>(null);
   // "X fled with the Ring" notice, shown once when the flight begins.
   const [rogueFledNotice, setRogueFledNotice] = useState<string | null>(null);
   const [lordClaimed, setLordClaimed] = useState(false);
@@ -537,8 +541,8 @@ function MiddleEarthMapInner() {
   tRef.current = t;
   const locNameRef = useRef(locName);
   locNameRef.current = locName;
-  // Extra days of Ring decay bought by putting it on in battle.
-  const [ringWear, setRingWear] = useState(initialSave?.ringWear ?? 0);
+  // ringWear (extra days of Ring decay bought by wearing it in battle) now lives
+  // in the store, alongside the rest of the artifact-carrier model.
   // Days each character has carried the Ring; corruption never resets on transfer.
   const [ringDaysById, setRingDaysById] = useState<Record<string, number>>(
     () =>
