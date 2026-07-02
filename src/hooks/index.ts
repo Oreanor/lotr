@@ -1,4 +1,5 @@
 // Barrel for the game hooks.
+export * from "./useBattle";
 export * from "./useBattleClock";
 export * from "./useChronicle";
 export * from "./useGameAutosave";
