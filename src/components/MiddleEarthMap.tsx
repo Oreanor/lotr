@@ -38,8 +38,11 @@ import {
 } from "@/components/modals";
 import {
   useBattleClock,
+  useChronicle,
   useGameAutosave,
+  useLevelUp,
   useMapCamera,
+  useMapPrefs,
   useReactions,
   useRingDecay,
   useSpeedSettings,
@@ -48,9 +51,6 @@ import {
 import { MapSettingsMenu } from "@/components/map/MapSettingsMenu";
 import { MapHud } from "@/components/map/MapHud";
 import { MapLayers } from "@/components/map/MapLayers";
-import { useChronicle } from "@/components/useChronicle";
-import { useMapPrefs } from "@/components/useMapPrefs";
-import { useLevelUp } from "@/components/useLevelUp";
 import { isDesktop, exitApp } from "@/platform";
 import * as G from "@/game";
 import type { RecruitRefusalNotice } from "@/game";

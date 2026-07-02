@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import type { ChronicleEntry } from "@/game";
-import { buildChronicle } from "@/components/chronicleNarrative";
+import { buildChronicle } from "@/game/chronicleNarrative";
 import { Modal } from "@/components/ui/Modal";
 
 export function ChronicleModal({

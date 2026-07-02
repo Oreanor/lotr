@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePersistentState } from "@/hooks";
+import { usePersistentState } from "@/hooks/usePersistentState";
 import * as G from "@/game";
 import type { LevelUpMode } from "@/components/modals";
 

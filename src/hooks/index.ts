@@ -1,7 +1,10 @@
 // Barrel for the game hooks.
 export * from "./useBattleClock";
+export * from "./useChronicle";
 export * from "./useGameAutosave";
+export * from "./useLevelUp";
 export * from "./useMapCamera";
+export * from "./useMapPrefs";
 export * from "./usePersistentState";
 export * from "./useReactions";
 export * from "./useRingDecay";
