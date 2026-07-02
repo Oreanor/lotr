@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import * as G from "@/game";
-import type { DeathCause, StatBonus } from "@/game";
+import type { DeathCause, StatBonus, TransportId } from "@/game";
 
 // The shared game-model state, grouped in one store so the map component and its
 // domain hooks read/write it through context instead of threading dozens of
@@ -13,6 +13,10 @@ function useGameStateStore() {
   // Snapshot of a saved game (if any), read once. Seeds every slice below so an
   // accidental reload resumes from the last stop/town.
   const [initialSave] = useState(G.loadSave);
+
+  // ======================================================================
+  // ENGINE STATE — generic party/RPG/journey model, reusable across games.
+  // ======================================================================
 
   // --- Lifetime tallies: accumulated for the stats panel and persisted. Also a
   // few gate the world (which bosses are down, where the party has been). ---
@@ -51,8 +55,19 @@ function useGameStateStore() {
   );
   const [food, setFood] = useState(initialSave?.food ?? G.INITIAL_FOOD_DAYS);
 
-  // --- World & story flags: one-time and progression state that gates events
-  // (who's been dealt with, what's been found, how the wider war has turned). ---
+  // --- Journey progress & transport: how many days the march has run and what
+  // the party currently travels by (eagleSince = the day the Eagles joined). ---
+  const [journeyDay, setJourneyDay] = useState(initialSave?.journeyDay ?? 0);
+  const [transport, setTransport] = useState<TransportId | null>(initialSave?.transport ?? null);
+  const [eagleSince, setEagleSince] = useState<number | null>(initialSave?.eagleSince ?? null);
+
+  // ======================================================================
+  // LOTR CONTENT — story flags specific to this game's script. Swap this whole
+  // block (and the events that read it) to build a different game on the engine.
+  // ======================================================================
+
+  // One-time and progression state that gates events (who's been dealt with,
+  // what's been found, how the wider war has turned).
   const [hasCloaks, setHasCloaks] = useState(initialSave?.hasCloaks ?? false);
   const [deadSummoned, setDeadSummoned] = useState<boolean>(initialSave?.deadSummoned ?? false);
   const [samCaughtUp, setSamCaughtUp] = useState<boolean>(initialSave?.samCaughtUp ?? false);
@@ -116,6 +131,12 @@ function useGameStateStore() {
     setDeathCauseById,
     food,
     setFood,
+    journeyDay,
+    setJourneyDay,
+    transport,
+    setTransport,
+    eagleSince,
+    setEagleSince,
     hasCloaks,
     setHasCloaks,
     deadSummoned,

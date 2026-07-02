@@ -139,6 +139,12 @@ function MiddleEarthMapInner() {
     setDeathCauseById,
     food,
     setFood,
+    journeyDay,
+    setJourneyDay,
+    transport,
+    setTransport,
+    eagleSince,
+    setEagleSince,
     hasCloaks,
     setHasCloaks,
     deadSummoned,
@@ -296,7 +302,6 @@ function MiddleEarthMapInner() {
   const [heroPath, setHeroPath] = useState<Point[]>(
     () => [initialSave?.player ?? G.getStartPosition(hobbiton.point)],
   );
-  const [journeyDay, setJourneyDay] = useState(initialSave?.journeyDay ?? 0);
   const [target, setTarget] = useState<Point | null>(null);
   const [targetLocation, setTargetLocation] = useState<MapLocation | null>(null);
   // Location card opens after its seasonal artwork has been preloaded.
@@ -386,13 +391,12 @@ function MiddleEarthMapInner() {
   const [samCatchUpOpen, setSamCatchUpOpen] = useState(false);
   // Result of talking to a companion: a greeting or items handed over.
   const [talkResult, setTalkResult] = useState<TalkResult | null>(null);
-  const [transport, setTransport] = useState<TransportId | null>(initialSave?.transport ?? null);
-  // Eagles of Manwë: offered only on some Carn Dûm visits, and they leave after
-  // a month. `eagleSince` is the journey day they joined (null when not flying).
+  // (transport / eagleSince now live in the store.) Eagles of Manwë are offered
+  // only on some Carn Dûm visits and leave after a month; eagleSince is the day
+  // they joined (null when not flying).
   const [eagleOffered, setEagleOffered] = useState(false);
   // A ship happens to be in port this visit — rolled per harbour (see rollPresence).
   const [shipOffered, setShipOffered] = useState(false);
-  const [eagleSince, setEagleSince] = useState<number | null>(initialSave?.eagleSince ?? null);
   const [eaglesLeft, setEaglesLeft] = useState(false);
   // A transport swap awaiting the player's confirmation (replaces the current one).
   const [pendingTransport, setPendingTransport] = useState<TransportId | null>(null);
