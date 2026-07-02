@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import * as G from "@/game";
+import type { DeathCause, StatBonus } from "@/game";
 
 // The shared game-model state, grouped in one store so the map component and its
 // domain hooks read/write it through context instead of threading dozens of
@@ -32,6 +33,24 @@ function useGameStateStore() {
     () => new Set(initialSave?.metCharacterIds ?? []),
   );
 
+  // --- Character model: the roster, the Ring-bearer, and each hero's items,
+  // experience, stat points, health, and shared food. ---
+  const [party, setParty] = useState<string[]>(initialSave?.party ?? G.DEFAULT_PARTY);
+  const [bearerId, setBearerId] = useState(initialSave?.bearerId ?? G.RING_BEARER_ID);
+  const [foundItems, setFoundItems] = useState<string[]>(initialSave?.foundItems ?? []);
+  const [equippedItems, setEquippedItems] = useState<Record<string, string>>(
+    initialSave?.equippedItems ?? {},
+  );
+  const [expById, setExpById] = useState<Record<string, number>>(initialSave?.expById ?? {});
+  const [statBonusById, setStatBonusById] = useState<Record<string, StatBonus>>(
+    initialSave?.statBonusById ?? {},
+  );
+  const [hpById, setHpById] = useState<Record<string, number>>(initialSave?.hpById ?? {});
+  const [deathCauseById, setDeathCauseById] = useState<Record<string, DeathCause>>(
+    initialSave?.deathCauseById ?? {},
+  );
+  const [food, setFood] = useState(initialSave?.food ?? G.INITIAL_FOOD_DAYS);
+
   return {
     initialSave,
     defeatedBosses,
@@ -46,6 +65,24 @@ function useGameStateStore() {
     setMaxPartySize,
     metCharacterIds,
     setMetCharacterIds,
+    party,
+    setParty,
+    bearerId,
+    setBearerId,
+    foundItems,
+    setFoundItems,
+    equippedItems,
+    setEquippedItems,
+    expById,
+    setExpById,
+    statBonusById,
+    setStatBonusById,
+    hpById,
+    setHpById,
+    deathCauseById,
+    setDeathCauseById,
+    food,
+    setFood,
   };
 }
 

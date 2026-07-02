@@ -59,7 +59,6 @@ import type {
   BattleState,
   Character,
   Combatant,
-  DeathCause,
   EncounterState,
   Ending,
   MapLocation,
@@ -122,6 +121,24 @@ function MiddleEarthMapInner() {
     setMaxPartySize,
     metCharacterIds,
     setMetCharacterIds,
+    party,
+    setParty,
+    bearerId,
+    setBearerId,
+    foundItems,
+    setFoundItems,
+    equippedItems,
+    setEquippedItems,
+    expById,
+    setExpById,
+    statBonusById,
+    setStatBonusById,
+    hpById,
+    setHpById,
+    deathCauseById,
+    setDeathCauseById,
+    food,
+    setFood,
   } = useGameState();
 
   // Day each companion joined the party (for the betrayal grace period).
@@ -290,12 +307,8 @@ function MiddleEarthMapInner() {
   const [lordClaimed, setLordClaimed] = useState(false);
   // Set when the bearer overrode a choice to destroy the Ring and claimed it.
   const [doomBetrayal, setDoomBetrayal] = useState(false);
-  const [party, setParty] = useState<string[]>(initialSave?.party ?? G.DEFAULT_PARTY);
-  // Special items: found pool and who carries what.
-  const [foundItems, setFoundItems] = useState<string[]>(initialSave?.foundItems ?? []);
-  const [equippedItems, setEquippedItems] = useState<Record<string, string>>(
-    initialSave?.equippedItems ?? {},
-  );
+  // (party / bearerId / foundItems / equippedItems / expById / statBonusById /
+  // hpById / deathCauseById / food now live in the game-state store, above.)
   // Result of the last location search, shown in a modal (null = closed).
   const [exploreResult, setExploreResult] = useState<ExploreResult | null>(null);
   // Aragorn summoned the Dead at Erech — the undead no longer assail the party.
@@ -376,7 +389,6 @@ function MiddleEarthMapInner() {
   const [samCatchUpOpen, setSamCatchUpOpen] = useState(false);
   // Result of talking to a companion: a greeting or items handed over.
   const [talkResult, setTalkResult] = useState<TalkResult | null>(null);
-  const [bearerId, setBearerId] = useState(initialSave?.bearerId ?? G.RING_BEARER_ID);
   const [transport, setTransport] = useState<TransportId | null>(initialSave?.transport ?? null);
   // Eagles of Manwë: offered only on some Carn Dûm visits, and they leave after
   // a month. `eagleSince` is the journey day they joined (null when not flying).
@@ -391,11 +403,6 @@ function MiddleEarthMapInner() {
   // stored as current health per character (a missing entry = full), so new
   // recruits join at full health; with double rations on, a hurt party heals at
   // the cost of extra food.
-  const [food, setFood] = useState(initialSave?.food ?? G.INITIAL_FOOD_DAYS);
-  const [hpById, setHpById] = useState<Record<string, number>>(initialSave?.hpById ?? {});
-  const [deathCauseById, setDeathCauseById] = useState<Record<string, DeathCause>>(
-    initialSave?.deathCauseById ?? {},
-  );
   // Journey day the Grey Gandalf fell in battle (null until he does) — gates when
   // Gandalf the White may be met upon the road.
   const [gandalfFellDay, setGandalfFellDay] = useState<number | null>(
@@ -500,10 +507,6 @@ function MiddleEarthMapInner() {
     point: Point;
     location: MapLocation | null;
   } | null>(null);
-  const [expById, setExpById] = useState<Record<string, number>>(initialSave?.expById ?? {});
-  const [statBonusById, setStatBonusById] = useState<Record<string, StatBonus>>(
-    initialSave?.statBonusById ?? {},
-  );
 
   // The post-battle level-up modal machine (queue + current hero + draft + spoken
   // reaction) lives in its own hook. The map keeps the derived modal props and the
