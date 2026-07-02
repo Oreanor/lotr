@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* EB Garamond (bundled variable font, Latin + Cyrillic + old-style figures).
+   It sits after Georgia in the serif stack, so browsers only fetch this ~0.8 MB
+   file where Georgia is missing (Android/Linux) — desktop keeps Georgia and
+   never downloads it. One variable file covers the 400–800 weight range. */
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./assets/fonts/EBGaramond-Variable.ttf") format("truetype");
+}
+
 /* Reaction speech bubble: pops in fast from transparent + 80% scale with a small
    slide out of the portrait, holds, then fades back the same way. Total ~1.8s
    (matches REACTION_SHOW_MS). Left-tail bubbles slide right; down-tail slide up.

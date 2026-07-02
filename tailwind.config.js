@@ -15,7 +15,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        serif: ["Vollkorn", "Georgia", "Cambria", "Times New Roman", "serif"],
+        serif: ["Georgia", "EB Garamond", "Cambria", "Times New Roman", "serif"],
       },
       colors: {
         // Parchment tone behind character/enemy portraits (kept light in both
