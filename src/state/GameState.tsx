@@ -51,6 +51,39 @@ function useGameStateStore() {
   );
   const [food, setFood] = useState(initialSave?.food ?? G.INITIAL_FOOD_DAYS);
 
+  // --- World & story flags: one-time and progression state that gates events
+  // (who's been dealt with, what's been found, how the wider war has turned). ---
+  const [hasCloaks, setHasCloaks] = useState(initialSave?.hasCloaks ?? false);
+  const [deadSummoned, setDeadSummoned] = useState<boolean>(initialSave?.deadSummoned ?? false);
+  const [samCaughtUp, setSamCaughtUp] = useState<boolean>(initialSave?.samCaughtUp ?? false);
+  const [grimaFled, setGrimaFled] = useState<boolean>(initialSave?.grimaFled ?? false);
+  const [grimaSlain, setGrimaSlain] = useState<boolean>(initialSave?.grimaSlain ?? false);
+  const [treebeardAtIsengard, setTreebeardAtIsengard] = useState<boolean>(
+    initialSave?.treebeardAtIsengard ?? false,
+  );
+  const [osgiliathCacheFound, setOsgiliathCacheFound] = useState<boolean>(
+    initialSave?.osgiliathCacheFound ?? false,
+  );
+  const [denethorMourned, setDenethorMourned] = useState<boolean>(
+    initialSave?.denethorMourned ?? false,
+  );
+  const [enemyGrowth, setEnemyGrowth] = useState<StatBonus>(
+    () => initialSave?.enemyGrowth ?? { strength: 0, defense: 0, intelligence: 0, luck: 0 },
+  );
+  const [corsairPeace, setCorsairPeace] = useState<boolean>(initialSave?.corsairPeace ?? false);
+  const [dolGuldurNazgulSlain, setDolGuldurNazgulSlain] = useState<boolean>(
+    initialSave?.dolGuldurNazgulSlain ?? false,
+  );
+  const [sarumanSpared, setSarumanSpared] = useState<boolean>(initialSave?.sarumanSpared ?? false);
+  const [sarumanSparedDay, setSarumanSparedDay] = useState<number>(initialSave?.sarumanSparedDay ?? 0);
+  const [hobbitonScoured, setHobbitonScoured] = useState<boolean>(
+    initialSave?.hobbitonScoured ?? false,
+  );
+  const [ringDestroyed, setRingDestroyed] = useState(initialSave?.ringDestroyed ?? false);
+  const [slainRoamingRecruits, setSlainRoamingRecruits] = useState<Set<string>>(
+    () => new Set(initialSave?.slainRoamingRecruits ?? []),
+  );
+
   return {
     initialSave,
     defeatedBosses,
@@ -83,6 +116,38 @@ function useGameStateStore() {
     setDeathCauseById,
     food,
     setFood,
+    hasCloaks,
+    setHasCloaks,
+    deadSummoned,
+    setDeadSummoned,
+    samCaughtUp,
+    setSamCaughtUp,
+    grimaFled,
+    setGrimaFled,
+    grimaSlain,
+    setGrimaSlain,
+    treebeardAtIsengard,
+    setTreebeardAtIsengard,
+    osgiliathCacheFound,
+    setOsgiliathCacheFound,
+    denethorMourned,
+    setDenethorMourned,
+    enemyGrowth,
+    setEnemyGrowth,
+    corsairPeace,
+    setCorsairPeace,
+    dolGuldurNazgulSlain,
+    setDolGuldurNazgulSlain,
+    sarumanSpared,
+    setSarumanSpared,
+    sarumanSparedDay,
+    setSarumanSparedDay,
+    hobbitonScoured,
+    setHobbitonScoured,
+    ringDestroyed,
+    setRingDestroyed,
+    slainRoamingRecruits,
+    setSlainRoamingRecruits,
   };
 }
 

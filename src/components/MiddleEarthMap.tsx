@@ -139,6 +139,38 @@ function MiddleEarthMapInner() {
     setDeathCauseById,
     food,
     setFood,
+    hasCloaks,
+    setHasCloaks,
+    deadSummoned,
+    setDeadSummoned,
+    samCaughtUp,
+    setSamCaughtUp,
+    grimaFled,
+    setGrimaFled,
+    grimaSlain,
+    setGrimaSlain,
+    treebeardAtIsengard,
+    setTreebeardAtIsengard,
+    osgiliathCacheFound,
+    setOsgiliathCacheFound,
+    denethorMourned,
+    setDenethorMourned,
+    enemyGrowth,
+    setEnemyGrowth,
+    corsairPeace,
+    setCorsairPeace,
+    dolGuldurNazgulSlain,
+    setDolGuldurNazgulSlain,
+    sarumanSpared,
+    setSarumanSpared,
+    sarumanSparedDay,
+    setSarumanSparedDay,
+    hobbitonScoured,
+    setHobbitonScoured,
+    ringDestroyed,
+    setRingDestroyed,
+    slainRoamingRecruits,
+    setSlainRoamingRecruits,
   } = useGameState();
 
   // Day each companion joined the party (for the betrayal grace period).
@@ -311,42 +343,22 @@ function MiddleEarthMapInner() {
   // hpById / deathCauseById / food now live in the game-state store, above.)
   // Result of the last location search, shown in a modal (null = closed).
   const [exploreResult, setExploreResult] = useState<ExploreResult | null>(null);
-  // Aragorn summoned the Dead at Erech — the undead no longer assail the party.
-  const [deadSummoned, setDeadSummoned] = useState<boolean>(initialSave?.deadSummoned ?? false);
-  const [samCaughtUp, setSamCaughtUp] = useState<boolean>(initialSave?.samCaughtUp ?? false);
-  // Gríma Wormtongue: sits at Edoras blocking Théoden until Gandalf scares him
-  // off (grimaFled), then turns up at Isengard or roams the wild until slain.
-  const [grimaFled, setGrimaFled] = useState<boolean>(initialSave?.grimaFled ?? false);
-  const [grimaSlain, setGrimaSlain] = useState<boolean>(initialSave?.grimaSlain ?? false);
+  // (deadSummoned / samCaughtUp / grimaFled / grimaSlain now live in the store.)
   // Gandalf has cowed Gríma at Edoras, but he stays on the card until the player
   // dismisses the "he flees" notice — only then does he actually slip away.
   const [grimaFleePending, setGrimaFleePending] = useState(false);
-  // Set when Treebeard, brought along to fallen Isengard, settles to rule it: he
-  // leaves the party, won't re-join, and is found there on every later visit.
-  const [treebeardAtIsengard, setTreebeardAtIsengard] = useState<boolean>(
-    initialSave?.treebeardAtIsengard ?? false,
-  );
+  // Treebeard, brought to fallen Isengard, settles to rule it (state in the
+  // store); this ref lets callbacks defined earlier read it live.
   const treebeardAtIsengardRef = useRef(treebeardAtIsengard);
   treebeardAtIsengardRef.current = treebeardAtIsengard;
   // Entry speeches at Tharbad (Gandalf, then Boromir, whoever is along), shown
   // one modal after another. Reset on leaving so each visit greets afresh.
   const [tharbadSpeech, setTharbadSpeech] = useState<"gandalf" | "boromir" | null>(null);
   const tharbadGreetedRef = useRef(false);
-  // The Osgiliath ruins yield a Gondorian armoury cache exactly once.
-  const [osgiliathCacheFound, setOsgiliathCacheFound] = useState<boolean>(
-    initialSave?.osgiliathCacheFound ?? false,
-  );
-  // We've told the player, once, that Denethor gave himself to the pyre.
-  const [denethorMourned, setDenethorMourned] = useState<boolean>(
-    initialSave?.denethorMourned ?? false,
-  );
-  // World tension: every foe (bosses included) gains flat stat points as the
-  // journey drags on — as if the enemy ranks level up too. Points land on a
-  // slowing cadence (10 days to the 1st, then 11, 12, …), so growth tracks the
-  // party's own decelerating level curve rather than outpacing it.
-  const [enemyGrowth, setEnemyGrowth] = useState<StatBonus>(
-    () => initialSave?.enemyGrowth ?? { strength: 0, defense: 0, intelligence: 0, luck: 0 },
-  );
+  // (osgiliathCacheFound / denethorMourned now live in the store.)
+  // World tension (enemyGrowth, in the store): every foe gains flat stat points
+  // as the journey drags on. Points land on a slowing cadence (10 days to the
+  // 1st, then 11, 12, …) so growth tracks the party's decelerating level curve.
   useEffect(() => {
     setEnemyGrowth((prev) => {
       let n = prev.strength + prev.defense + prev.intelligence + prev.luck;
@@ -364,23 +376,8 @@ function MiddleEarthMapInner() {
       return next;
     });
   }, [journeyDay]);
-  // The Corsair captain has been talked round into letting the party sail in peace.
-  const [corsairPeace, setCorsairPeace] = useState<boolean>(initialSave?.corsairPeace ?? false);
-  // The three wraiths posted at Dol Guldur have been slain — so Minas Morgul
-  // musters six of the Nine, not nine.
-  const [dolGuldurNazgulSlain, setDolGuldurNazgulSlain] = useState<boolean>(
-    initialSave?.dolGuldurNazgulSlain ?? false,
-  );
-  // Saruman spared at Isengard — alive, roaming the NW and holding the Shire
-  // (the Scouring) until run down and slain. The day he was let go drives the
-  // two-month countdown to the Scouring.
-  const [sarumanSpared, setSarumanSpared] = useState<boolean>(initialSave?.sarumanSpared ?? false);
-  const [sarumanSparedDay, setSarumanSparedDay] = useState<number>(initialSave?.sarumanSparedDay ?? 0);
-  // True once the party has left Hobbiton during the Scouring: only then is the
-  // village shown ruined (on arrival Saruman has only just got there).
-  const [hobbitonScoured, setHobbitonScoured] = useState<boolean>(initialSave?.hobbitonScoured ?? false);
-  // The One Ring has been cast into the Fire — the Ban over the West may lift.
-  const [ringDestroyed, setRingDestroyed] = useState(initialSave?.ringDestroyed ?? false);
+  // (corsairPeace / dolGuldurNazgulSlain / sarumanSpared / sarumanSparedDay /
+  // hobbitonScoured / ringDestroyed now live in the store.)
   // A ship (or the Eagles) has reached the world's western edge — offer the
   // passage to Valinor. `valinorByEagle` marks an Eagle attempt: the Eagles will
   // not bear the Ring West, so they only carry the party across once it's unmade.
@@ -451,10 +448,8 @@ function MiddleEarthMapInner() {
   );
   // (defeatedBosses / visitedLocationIds / enemiesKilled / defeatedEnemyIcons /
   // maxPartySize / metCharacterIds now live in the game-state store, above.)
-  // Roaming recruits never reappear once dead (Gollum slain in betrayal, starved, or fallen).
-  const [slainRoamingRecruits, setSlainRoamingRecruits] = useState<Set<string>>(
-    () => new Set(initialSave?.slainRoamingRecruits ?? []),
-  );
+  // (slainRoamingRecruits — roaming recruits never reappear once dead — now
+  // lives in the store.)
   // Betrayers other than Gollum leave the story for good after turning on the bearer.
   const [banishedTraitors, setBanishedTraitors] = useState<Set<string>>(
     () => new Set(initialSave?.banishedTraitors ?? []),
@@ -492,7 +487,6 @@ function MiddleEarthMapInner() {
   // Brief face swap (refuse/joy) on a character's portrait when (de)recruited.
   const [emote, setEmote] = useState<{ id: string; kind: "refuse" | "joy" } | null>(null);
   const emoteTimerRef = useRef<number | null>(null);
-  const [hasCloaks, setHasCloaks] = useState(initialSave?.hasCloaks ?? false);
   const [encounter, setEncounter] = useState<EncounterState | null>(null);
   const [battle, setBattle] = useState<BattleState | null>(null);
   // Which step of the Saruman mercy parley is showing (index into its speakers;
