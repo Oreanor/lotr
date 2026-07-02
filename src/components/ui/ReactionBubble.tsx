@@ -24,7 +24,10 @@ export function ReactionBubble({
     <div
       className={`${popClass} ${width} relative w-max rounded border border-black bg-white px-2 py-0.5 text-base font-medium uppercase leading-snug text-black shadow-lg`}
       style={{
-        fontFamily: '"Comic Sans MS", "Comic Sans", cursive',
+        // Casual speech-bubble face. Comic Sans on Windows/macOS, Chalkboard on
+        // iOS — but NOT the generic `cursive`, which on Android is an ornate
+        // curly script; fall back to a clean system sans there instead.
+        fontFamily: '"Comic Sans MS", "Comic Sans", "Chalkboard SE", "Segoe Print", system-ui, sans-serif',
         transformOrigin: origin,
         animationDelay: delayMs ? `${delayMs}ms` : undefined,
       }}
