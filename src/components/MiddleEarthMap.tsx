@@ -2524,9 +2524,12 @@ function MiddleEarthMapInner() {
     }, 0) /
       party.length >
       8;
-  // A fled Gríma with no Isengard left to run to (Saruman already beaten) skulks
-  // the wild until someone puts him down.
-  const grimaRoaming = grimaFled && !grimaSlain && defeatedBosses.has(sarumanBossName);
+  // A fled Gríma with no master to run to skulks the wild as a random foe until
+  // someone puts him down — whether Saruman was beaten at Isengard or is off
+  // travelling loyally in the company (either way there's no Isengard to hold,
+  // and a spared/roaming Saruman he rejoins instead is handled separately).
+  const grimaRoaming =
+    grimaFled && !grimaSlain && (defeatedBosses.has(sarumanBossName) || party.includes("saruman"));
   // Isengard has fallen (Saruman slain or spared) — the precondition for Treebeard
   // to settle there, but only if you actually brought him along.
   const isengardFallen = sarumanGone;
