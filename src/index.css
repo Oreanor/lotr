@@ -18,38 +18,49 @@
    slide out of the portrait, holds, then fades back the same way. Total ~1.8s
    (matches REACTION_SHOW_MS). Left-tail bubbles slide right; down-tail slide up.
    transform-origin (set per tail) makes it grow out of the portrait. */
-@keyframes bubble-pop-left {
-  0% {
+/* Split into a fixed-length pop-IN and pop-OUT rather than one percentage-based
+   cycle, so the fade edges stay crisp (~140ms) at any linger. The "hold" is the
+   gap between them: the OUT animation is delayed by --reaction-out-delay
+   (= total linger − 140ms, set from JS) so the fade lands right as the timer
+   removes the bubble. IN uses fill:both (holds opacity 1 after it ends); OUT
+   uses fill:forwards only (no backwards fill, so it doesn't fight IN's fade-in
+   during the delay). Keep the 140ms here in sync with REACTION_FADE_MS. */
+@keyframes bubble-in-left {
+  from {
     opacity: 0;
     transform: translateX(-15px) scale(0.8);
   }
-  6% {
+  to {
     opacity: 1;
     transform: translateX(0) scale(1);
   }
-  92% {
+}
+@keyframes bubble-out-left {
+  from {
     opacity: 1;
     transform: translateX(0) scale(1);
   }
-  100% {
+  to {
     opacity: 0;
     transform: translateX(-15px) scale(0.8);
   }
 }
-@keyframes bubble-pop-down {
-  0% {
+@keyframes bubble-in-down {
+  from {
     opacity: 0;
     transform: translateY(15px) scale(0.8);
   }
-  6% {
+  to {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
-  92% {
+}
+@keyframes bubble-out-down {
+  from {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
-  100% {
+  to {
     opacity: 0;
     transform: translateY(15px) scale(0.8);
   }
@@ -84,10 +95,14 @@
 }
 
 .reaction-pop-left {
-  animation: bubble-pop-left 1800ms ease-out both;
+  animation:
+    bubble-in-left 140ms ease-out both,
+    bubble-out-left 140ms ease-in var(--reaction-out-delay, 1660ms) forwards;
 }
 .reaction-pop-down {
-  animation: bubble-pop-down 1800ms ease-out both;
+  animation:
+    bubble-in-down 140ms ease-out both,
+    bubble-out-down 140ms ease-in var(--reaction-out-delay, 1660ms) forwards;
 }
 
 /* Theme palette. Values are space-separated RGB channels so Tailwind's

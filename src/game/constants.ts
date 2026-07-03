@@ -70,6 +70,16 @@ export const MAP_PREF_KEY = "lotr-map";
 export const THEME_PREF_KEY = "lotr-theme";
 // Remembers the optional-chatter (companion reactions) toggle between sessions.
 export const REACTIONS_PREF_KEY = "lotr-reactions";
+// Remembers how long a speech bubble lingers (whole seconds) between sessions.
+export const REACTIONS_SECS_PREF_KEY = "lotr-reaction-secs";
+// Bounds + default for the "bubble linger" slider, in whole seconds.
+export const REACTION_SECS_MIN = 1;
+export const REACTION_SECS_MAX = 5;
+export const REACTION_SECS_DEFAULT = 2;
+// Fixed pop-in / pop-out fade length, independent of the linger — so the fade
+// edges stay crisp at 1s or 5s (only the middle "hold" stretches). Must match
+// the 140ms hard-coded in index.css's .reaction-pop-* animations.
+export const REACTION_FADE_MS = 140;
 // Remembers the chosen level-up split-button mode (see LevelUpMode) between sessions.
 export const LEVELUP_MODE_PREF_KEY = "lotr-levelup-mode";
 // Narrow water (rivers) up to this many cells can be forded; wider water blocks.

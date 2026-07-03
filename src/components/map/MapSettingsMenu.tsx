@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { REACTION_SECS_MAX, REACTION_SECS_MIN } from "@/game";
 import {
   BarChart3,
   Eye,
@@ -28,6 +29,8 @@ export function MapSettingsMenu({
   onToggleHeroPath,
   reactionMode,
   onCycleReactions,
+  reactionSecs,
+  onSetReactionSecs,
   mapIndex,
   mapCount,
   onCycleMap,
@@ -51,6 +54,8 @@ export function MapSettingsMenu({
   onToggleHeroPath: () => void;
   reactionMode: "often" | "rare" | "never";
   onCycleReactions: () => void;
+  reactionSecs: number;
+  onSetReactionSecs: (secs: number) => void;
   mapIndex: number;
   mapCount: number;
   onCycleMap: () => void;
@@ -115,6 +120,23 @@ export function MapSettingsMenu({
             <span className="flex-1">{t("ui.reactions")}</span>
             <span className="text-xs text-neutral-400">{t(`ui.reaction_${reactionMode}`)}</span>
           </button>
+          {reactionMode !== "never" && (
+            <div className={`${row} hover:bg-transparent`}>
+              <MessageCircle className="size-4 shrink-0 opacity-0" aria-hidden />
+              <span className="flex-1">{t("ui.reactionTime")}</span>
+              <input
+                type="range"
+                min={REACTION_SECS_MIN}
+                max={REACTION_SECS_MAX}
+                step={1}
+                value={reactionSecs}
+                onChange={(event) => onSetReactionSecs(Number(event.target.value))}
+                aria-label={t("ui.reactionTime")}
+                className="h-1 w-20 cursor-pointer accent-neutral-200"
+              />
+              <span className="w-6 text-right text-xs tabular-nums text-neutral-400">{reactionSecs}{t("ui.secondsShort")}</span>
+            </div>
+          )}
           {mapCount > 1 && (
             <button type="button" onClick={onCycleMap} className={row}>
               <MapIcon className="size-4 shrink-0" />

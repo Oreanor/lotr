@@ -328,6 +328,7 @@ function MiddleEarthMapInner() {
     theme,
     setTheme,
     reactionMultRef,
+    reactionShowMsRef,
     levelUpMode,
     setLevelUpMode,
     settingsMenuProps,
@@ -676,7 +677,7 @@ function MiddleEarthMapInner() {
       if (recruitBubbleTimerRef.current) {
         window.clearTimeout(recruitBubbleTimerRef.current);
       }
-      recruitBubbleTimerRef.current = window.setTimeout(() => setRecruitBubble(null), G.REACTION_SHOW_MS);
+      recruitBubbleTimerRef.current = window.setTimeout(() => setRecruitBubble(null), reactionShowMsRef.current);
     },
     [flashEmote, showRecruitRefusal],
   );
@@ -3051,7 +3052,7 @@ function MiddleEarthMapInner() {
     splitOpen ||
     helpOpen ||
     restartConfirm;
-  const { reaction, enqueue: enqueueReaction } = useReactions(reactionsPaused);
+  const { reaction, enqueue: enqueueReaction } = useReactions(reactionsPaused, reactionShowMsRef);
   const [panelReaction, setPanelReaction] = useState<{ charId: string; text: string; key: number } | null>(
     null,
   );
@@ -3111,7 +3112,7 @@ function MiddleEarthMapInner() {
     }
     panelSeqRef.current += 1;
     setPanelReaction({ charId, text: picked.text, key: panelSeqRef.current });
-    panelReactionTimerRef.current = window.setTimeout(() => setPanelReaction(null), G.REACTION_SHOW_MS);
+    panelReactionTimerRef.current = window.setTimeout(() => setPanelReaction(null), reactionShowMsRef.current);
   };
   // A living companion mourns the fallen by name, with the right gender form
   // ("бедный/бедная …"). Always spoken (a death is no small thing).

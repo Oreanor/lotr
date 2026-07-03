@@ -19,6 +19,8 @@
     "reaction_often": "часто",
     "reaction_rare": "редко",
     "reaction_never": "никогда",
+    "reactionTime": "Время реплик",
+    "secondsShort": "с",
     "split": "Разделиться",
     "switchSquad": "Переключить отряд (Tab)",
     "switchToSquad": "Взять под управление: {{members}}",

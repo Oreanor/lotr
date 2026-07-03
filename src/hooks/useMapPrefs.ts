@@ -23,6 +23,11 @@ const LEVELUP_MODE_VALUES: LevelUpMode[] = [
 ];
 const parseLevelUpMode = (raw: string): LevelUpMode =>
   (LEVELUP_MODE_VALUES as string[]).includes(raw) ? (raw as LevelUpMode) : "random";
+// Bubble linger in whole seconds, clamped to the slider's [MIN, MAX] range.
+const parseReactionSecs = (raw: string) => {
+  const n = Math.round(Number(raw));
+  return Number.isFinite(n) ? Math.min(G.REACTION_SECS_MAX, Math.max(G.REACTION_SECS_MIN, n)) : G.REACTION_SECS_DEFAULT;
+};
 
 // Owns every per-browser UI preference (terrain/hero-path overlays, background
 // map, theme, reaction chatter rate, level-up split mode), each mirrored to
@@ -77,12 +82,30 @@ export function useMapPrefs() {
   // 1 = often, 0.5 = rare, 0 = never. Multiplies every flavour-line probability.
   const reactionMultRef = useRef(1);
   reactionMultRef.current = reactionMode === "never" ? 0 : reactionMode === "rare" ? 0.5 : 1;
+  // How long each speech bubble lingers, in whole seconds (user slider, 1–5s).
+  const [reactionSecs, setReactionSecs] = usePersistentState<number>(
+    G.REACTIONS_SECS_PREF_KEY,
+    G.REACTION_SECS_DEFAULT,
+    parseReactionSecs,
+    String,
+  );
+  // Latest-value ref for the reaction timers (which close over stale state).
+  const reactionShowMsRef = useRef(reactionSecs * 1000);
+  reactionShowMsRef.current = reactionSecs * 1000;
   const [levelUpMode, setLevelUpMode] = usePersistentState<LevelUpMode>(
     G.LEVELUP_MODE_PREF_KEY,
     "random",
     parseLevelUpMode,
     identityPref,
   );
+
+  // Drive when the fixed-length fade-OUT fires so it lands exactly as the timer
+  // removes the bubble: delay = total linger − the fade length (see index.css's
+  // .reaction-pop-* two-part animation). The fade edges themselves stay crisp.
+  useEffect(() => {
+    const delay = Math.max(0, reactionSecs * 1000 - G.REACTION_FADE_MS);
+    document.documentElement.style.setProperty("--reaction-out-delay", `${delay}ms`);
+  }, [reactionSecs]);
 
   // Apply the theme to the document root so index.css's CSS-variable palette swaps.
   useEffect(() => {
@@ -102,6 +125,8 @@ export function useMapPrefs() {
     reactionMode,
     onCycleReactions: () =>
       setReactionMode((prev) => (prev === "often" ? "rare" : prev === "rare" ? "never" : "often")),
+    reactionSecs,
+    onSetReactionSecs: setReactionSecs,
     mapIndex,
     mapCount: G.MAP_VARIANTS.length,
     onCycleMap: cycleMap,
@@ -118,6 +143,7 @@ export function useMapPrefs() {
     theme,
     setTheme,
     reactionMultRef,
+    reactionShowMsRef,
     levelUpMode,
     setLevelUpMode,
     settingsMenuProps,

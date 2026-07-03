@@ -30,7 +30,13 @@ export function ReactionBubble({
         // system sans is the last resort for glyphs none of the above cover.
         fontFamily: '"Comic Neue", "Comic Sans MS", "Comic Sans", "Chalkboard SE", system-ui, sans-serif',
         transformOrigin: origin,
-        animationDelay: delayMs ? `${delayMs}ms` : undefined,
+        // Two animations run (pop-in, then delayed pop-out). A stagger must push
+        // BOTH — in by delayMs, out by delayMs + the shared linger delay — so an
+        // inline delay never clobbers the out-timing. Absent stagger, the class's
+        // own delays (0 / var(--reaction-out-delay)) stand.
+        animationDelay: delayMs
+          ? `${delayMs}ms, calc(${delayMs}ms + var(--reaction-out-delay, 1660ms))`
+          : undefined,
       }}
     >
       {text}

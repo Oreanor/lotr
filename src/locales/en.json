@@ -19,6 +19,8 @@
     "reaction_often": "often",
     "reaction_rare": "rare",
     "reaction_never": "never",
+    "reactionTime": "Bubble time",
+    "secondsShort": "s",
     "split": "Split the party",
     "switchSquad": "Switch squad (Tab)",
     "switchToSquad": "Take control: {{members}}",

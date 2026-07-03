@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { REACTION_GAP_MS, REACTION_QUEUE_MAX, REACTION_SHOW_MS } from "@/game";
+import { REACTION_GAP_MS, REACTION_QUEUE_MAX } from "@/game";
 import type { ReactionMood } from "@/game";
 
 export interface Reaction {
@@ -16,8 +16,10 @@ export interface Reaction {
 // A small queue + timer that shows one speech bubble at a time. `paused` holds
 // playback while the map is covered (a modal, battle, encounter, or a march) —
 // so a remark prompted inside a window only surfaces once the card is gone and
-// the map is clear, and lines never overlap.
-export function useReactions(paused: boolean) {
+// the map is clear, and lines never overlap. `showMsRef` carries the current
+// per-bubble linger (the user's slider), read live so a mid-flight change takes
+// on the next bubble.
+export function useReactions(paused: boolean, showMsRef: React.RefObject<number>) {
   const [active, setActive] = useState<Reaction | null>(null);
   const queueRef = useRef<Reaction[]>([]);
   const seqRef = useRef(0);
@@ -48,9 +50,9 @@ export function useReactions(paused: boolean) {
             pump();
           }, REACTION_GAP_MS),
         );
-      }, REACTION_SHOW_MS),
+      }, showMsRef.current ?? 1800),
     );
-  }, []);
+  }, [showMsRef]);
 
   // Resume as soon as the map clears.
   useEffect(() => {
