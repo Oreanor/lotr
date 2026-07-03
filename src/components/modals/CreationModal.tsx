@@ -54,7 +54,7 @@ export function CreationModal({
         aria-label="Language"
         className="absolute right-3 top-3 z-10 flex h-8 min-w-8 items-center justify-center rounded border border-neutral-700 bg-neutral-900/90 px-2 text-xs font-bold text-neutral-200 transition hover:bg-neutral-800"
       >
-        {i18n.language === "en" ? "RU" : "EN"}
+        {i18n.language === "en" ? "EN" : "RU"}
       </button>
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
       <h2 className="font-serif text-2xl text-neutral-100">{t("creation.title")}</h2>

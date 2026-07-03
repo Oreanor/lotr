@@ -161,9 +161,9 @@ export function MapSettingsMenu({
           <div className="my-1 border-t border-neutral-800" />
           <button type="button" onClick={onToggleLang} className={row}>
             <span className="flex size-4 shrink-0 items-center justify-center text-[11px] font-bold">
-              {lang === "en" ? "RU" : "EN"}
+              {lang === "en" ? "EN" : "RU"}
             </span>
-            <span className="flex-1">{lang === "en" ? "Русский" : "English"}</span>
+            <span className="flex-1">{lang === "en" ? "English" : "Русский"}</span>
           </button>
           <button type="button" onClick={onStats} className={row}>
             <BarChart3 className="size-4 shrink-0" />
