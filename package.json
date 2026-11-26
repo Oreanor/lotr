@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "guide": "node scripts/build-guide.mjs",
     "refresh-icon": "node scripts/refresh-icon.mjs",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "deploy": "node --env-file-if-exists=.env.deploy scripts/deploy.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.11.1",
